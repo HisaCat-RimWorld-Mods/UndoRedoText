@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+    <name>Undo Redo Text</name>
+    <author>HisaCat</author>
+    <packageId>cat.hisa.rimworld.mod.UndoRedoText</packageId>
+    <modVersion>1.0.0</modVersion>
+    <url>https://github.com/HisaCat-RimWorld-Mods/UndoRedoText</url>
+    <supportedVersions>
+        <li>1.4</li>
+        <li>1.5</li>
+        <li>1.6</li>
+        <li>1.7</li>
+    </supportedVersions>
+    <description>
+Provides undo and redo functionality in text fields.
+Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, and Ctrl+Home/End (with optional Shift) can each be enabled or disabled in the mod settings.
+On macOS, use the Command (⌘) key instead of Ctrl.
+Each editable text field keeps its own undo and redo history while it remains on screen. The step limit is configurable from 100 to 1000 (default 100).
+Read-only text areas and password fields are excluded.
+
+텍스트 입력란에 실행 취소와 다시 실행 기능을 제공합니다.
+Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z, Ctrl+Home/End(및 Shift 조합) 단축키는 각각 모드 설정에서 켜고 끌 수 있습니다.
+macOS에서는 Ctrl 대신 Command(⌘) 키를 사용합니다.
+편집 가능한 텍스트 입력란마다 화면에 표시되는 동안 실행 취소와 다시 실행 기록을 따로 보관하며, 단계 상한은 100~1000으로 설정할 수 있습니다(기본값 100).
+읽기 전용 텍스트 영역과 비밀번호 입력란은 제외됩니다.
+    </description>
+    <modDependencies>
+        <li>
+            <packageId>brrainz.harmony</packageId>
+            <displayName>Harmony</displayName>
+            <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+            <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+        </li>
+    </modDependencies>
+    <loadAfter>
+        <li>brrainz.harmony</li>
+    </loadAfter>
+</ModMetaData>

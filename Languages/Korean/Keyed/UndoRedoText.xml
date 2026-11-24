@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <!-- General -->
+    <UndoRedoText>Undo Redo Text</UndoRedoText>
+
+    <!-- Settings -->
+    <UndoRedoText.Settings.Shortcuts>단축키</UndoRedoText.Settings.Shortcuts>
+    <UndoRedoText.Settings.UndoCtrl>실행 취소 (Ctrl+Z)</UndoRedoText.Settings.UndoCtrl>
+    <UndoRedoText.Settings.UndoCommand>실행 취소 (Command+Z)</UndoRedoText.Settings.UndoCommand>
+    <UndoRedoText.Settings.RedoCtrl>다시 실행 (Ctrl+Y)</UndoRedoText.Settings.RedoCtrl>
+    <UndoRedoText.Settings.RedoCommand>다시 실행 (Command+Y)</UndoRedoText.Settings.RedoCommand>
+    <UndoRedoText.Settings.RedoShiftCtrl>다시 실행 (Ctrl+Shift+Z)</UndoRedoText.Settings.RedoShiftCtrl>
+    <UndoRedoText.Settings.RedoShiftCommand>다시 실행 (Command+Shift+Z)</UndoRedoText.Settings.RedoShiftCommand>
+    <UndoRedoText.Settings.CtrlHomeEndCtrl>문서 맨앞/맨끝 (Ctrl+Home/End, Ctrl+Shift+Home/End)</UndoRedoText.Settings.CtrlHomeEndCtrl>
+    <UndoRedoText.Settings.CtrlHomeEndCommand>문서 맨앞/맨끝 (Command+Home/End, Command+Shift+Home/End)</UndoRedoText.Settings.CtrlHomeEndCommand>
+    <UndoRedoText.Settings.ConsumeHint>텍스트 입력란이 포커스된 동안, 활성화한 단축키는 적용할 변경이 없어도 이 모드가 소비합니다. RimWorld 키 설정에서 같은 키를 사용하는 게임 기능은 실행되지 않습니다.</UndoRedoText.Settings.ConsumeHint>
+    <UndoRedoText.Settings.MaxSnapshots>기록 단계 상한: {0}</UndoRedoText.Settings.MaxSnapshots>
+    <UndoRedoText.Settings.MaxSnapshotsHint>입력란마다 실행 취소와 다시 실행 기록을 각각 이 단계 수까지 보관합니다. {0}~{1} 사이에서 설정할 수 있으며, 기본값은 100입니다.</UndoRedoText.Settings.MaxSnapshotsHint>
+    <UndoRedoText.Settings.UndoReplaced>게임이 덮어쓴 텍스트도 실행 취소</UndoRedoText.Settings.UndoReplaced>
+    <UndoRedoText.Settings.UndoReplacedHint>활성화하면 게임이 덮어쓴 내용도 실행 취소로 되돌릴 수 있습니다. 비활성화하면 게임이 다른 문자열을 전달할 때 해당 입력란의 기록을 지웁니다.\n게임이 같은 텍스트 입력란을 다른 대상에 재사용하면서 내용까지 완전히 같으면 대상 변경을 알아낼 수 없어, 이 옵션이 꺼져 있어도 이전 기록이 이어질 수 있습니다.\n(예: 캐릭터 생성 화면에서 이름이 같은 다른 캐릭터를 선택한 경우)</UndoRedoText.Settings.UndoReplacedHint>
+    <UndoRedoText.Settings.ResetToDefaults>기본값으로 초기화</UndoRedoText.Settings.ResetToDefaults>
+
+</LanguageData>

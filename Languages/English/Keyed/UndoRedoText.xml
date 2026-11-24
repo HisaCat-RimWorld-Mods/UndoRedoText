@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <!-- General -->
+    <UndoRedoText>Undo Redo Text</UndoRedoText>
+
+    <!-- Settings -->
+    <UndoRedoText.Settings.Shortcuts>Shortcuts</UndoRedoText.Settings.Shortcuts>
+    <UndoRedoText.Settings.UndoCtrl>Undo (Ctrl+Z)</UndoRedoText.Settings.UndoCtrl>
+    <UndoRedoText.Settings.UndoCommand>Undo (Command+Z)</UndoRedoText.Settings.UndoCommand>
+    <UndoRedoText.Settings.RedoCtrl>Redo (Ctrl+Y)</UndoRedoText.Settings.RedoCtrl>
+    <UndoRedoText.Settings.RedoCommand>Redo (Command+Y)</UndoRedoText.Settings.RedoCommand>
+    <UndoRedoText.Settings.RedoShiftCtrl>Redo (Ctrl+Shift+Z)</UndoRedoText.Settings.RedoShiftCtrl>
+    <UndoRedoText.Settings.RedoShiftCommand>Redo (Command+Shift+Z)</UndoRedoText.Settings.RedoShiftCommand>
+    <UndoRedoText.Settings.CtrlHomeEndCtrl>Document start/end (Ctrl+Home/End, Ctrl+Shift+Home/End)</UndoRedoText.Settings.CtrlHomeEndCtrl>
+    <UndoRedoText.Settings.CtrlHomeEndCommand>Document start/end (Command+Home/End, Command+Shift+Home/End)</UndoRedoText.Settings.CtrlHomeEndCommand>
+    <UndoRedoText.Settings.ConsumeHint>While a text field is focused, an enabled shortcut is consumed by this mod even when it would not change anything. RimWorld key bindings that use the same key do not run.</UndoRedoText.Settings.ConsumeHint>
+    <UndoRedoText.Settings.MaxSnapshots>History step limit: {0}</UndoRedoText.Settings.MaxSnapshots>
+    <UndoRedoText.Settings.MaxSnapshotsHint>Each text field keeps up to this many undo steps and the same number of redo steps. You can set it between {0} and {1}. The default is 100.</UndoRedoText.Settings.MaxSnapshotsHint>
+    <UndoRedoText.Settings.UndoReplaced>Also undo text overwritten by the game</UndoRedoText.Settings.UndoReplaced>
+    <UndoRedoText.Settings.UndoReplacedHint>When enabled, text overwritten by the game can also be restored with Undo. When disabled, the field's history is cleared when the game supplies different text.\nIf the game reuses the same text field for another target and the text is exactly the same, the target change cannot be detected and the previous history may carry over even while this option is disabled.\n(Example: selecting another character on the character creation screen when both names are initially the same.)</UndoRedoText.Settings.UndoReplacedHint>
+    <UndoRedoText.Settings.ResetToDefaults>Reset to defaults</UndoRedoText.Settings.ResetToDefaults>
+
+</LanguageData>

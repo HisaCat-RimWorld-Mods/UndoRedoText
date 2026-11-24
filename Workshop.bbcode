@@ -1,0 +1,53 @@
+[h1]Undo Redo Text[/h1]
+Adds undo and redo to RimWorld text fields.
+
+[u]Ctrl+Z[/u], [u]Ctrl+Y[/u], [u]Ctrl+Shift+Z[/u], and [u]Ctrl+Home/End[/u] (with optional Shift) can each be enabled or disabled in the mod settings.
+On macOS, use the Command (⌘) key instead of Ctrl.
+History is kept separately for each editable text field, and only while that field is shown on screen.
+
+[h2]Shortcuts[/h2]
+[list]
+[*]Undo: [u]Ctrl+Z[/u]. On by default.
+[*]Redo: [u]Ctrl+Y[/u]. On by default.
+[*]Redo: [u]Ctrl+Shift+Z[/u]. On by default.
+[*]Move to document start/end: [u]Ctrl+Home[/u] / [u]Ctrl+End[/u]. On by default.
+[*]Select to document start/end: [u]Ctrl+Shift+Home[/u] / [u]Ctrl+Shift+End[/u]. On by default.
+[/list]
+While a text field is focused, this mod consumes an enabled shortcut even when it would not change anything. RimWorld key bindings that use the same key, such as map search assigned to Z, do not run. A shortcut that is turned off is left for the game.
+Home/End alone still move to the start or end of the current line as usual. Hold Ctrl (or Command) to jump to the start or end of the whole document.
+
+[h2]History[/h2]
+[list]
+[*]Each text field has its own history.
+[*]Each field keeps up to a configurable number of undo and redo steps. The limit can be set from 100 to 1000 in the mod settings (default 100).
+[*]History remains while that field is shown, even if focus moves to another field in the same window.
+[*]When the window closes, or the field is no longer drawn, that field's history is discarded.
+[*]Continuous typing is one step, and consecutive spaces are a separate step. A new line, a paste, or a cut starts a new step. Consecutive deletes stay one step.
+[*]Undo restores the text, the caret, and the selection together.
+[*]Read-only text areas are excluded.
+[*]Password fields are currently excluded because their stable editing content is not available for history tracking.
+[/list]
+By default, if the game rather than the player changes or overwrites a text field, that field's history is cleared and the new text becomes the starting point. Turn on [b]Also undo text overwritten by the game[/b] to keep the previous text on the undo stack instead of clearing the history. This option is off by default.
+
+If the game reuses the same text field for another target and the text is exactly the same, the mod cannot detect that the target changed. In that case, history from the previous target may carry over even while this option is off.
+
+[h2]Requirements[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]
+[/list]
+
+[h2]Compatibility[/h2]
+Should be compatible with most mods.
+
+[h2]Save compatibility[/h2]
+This mod does not modify save files, so you can add or remove it at any time.
+
+[h2]Mirror[/h2]
+[list]
+[*][url=https://github.com/HisaCat-RimWorld-Mods/UndoRedoText]GitHub[/url]
+[/list]
+
+[h2]License[/h2]
+[list]
+[*]MIT
+[/list]
