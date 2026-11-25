@@ -17,7 +17,7 @@ namespace HisaCat.UndoRedoText.Core
     /// <see cref="TextFieldScope.Begin"/>이 <see cref="TryClaim"/>과 <see cref="TextHistory.TryApply"/>를 통해
     /// 해당 컨트롤 ID의 기록에 명령을 적용한다. 예약된 ID가 일치하면 Unity가 아직 포커스를
     /// 설정하지 않은 입력란도 명령을 가져갈 수 있다.<br/>
-    /// 소비한 키는 <see cref="Patch.ConsumedKeyBindingPatch"/>가 같은 프레임의
+    /// 소비한 키는 <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>가 같은 프레임의
     /// <see cref="Verse.KeyBindingDef.JustPressed"/>도 막을 수 있도록 별도로 기억한다.
     /// 문서 맨앞/맨끝 이동은 <see cref="TextNavigation"/>이 처리하며,
     /// 프레임 점유와 소비 키 기억은 이 클래스의 API를 공유한다.
@@ -82,7 +82,7 @@ namespace HisaCat.UndoRedoText.Core
 
         /// <summary>
         /// 지정한 키가 이번 프레임에 텍스트 입력란의 단축키로 소비되었는지 확인한다.
-        /// <see cref="Patch.ConsumedKeyBindingPatch"/>가 <see cref="Verse.KeyBindingDef.JustPressed"/>의
+        /// <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>가 <see cref="Verse.KeyBindingDef.JustPressed"/>의
         /// 결과를 거짓으로 바꾸어 같은 키의 인게임 단축키를 함께 막을 때 사용한다.
         /// </summary>
         public static bool ConsumedKey(KeyCode key)
@@ -105,7 +105,7 @@ namespace HisaCat.UndoRedoText.Core
         /// <summary>
         /// <see cref="Verse.Root.OnGUI"/> Prefix에서 추적 중인 입력란 ID에 적용할 명령을 예약한다.<br/>
         /// KeyDown 이벤트는 <see cref="Event.Use"/>로 소비하고 <see cref="Remember"/>로 키를 남겨,
-        /// <see cref="Patch.ConsumedKeyBindingPatch"/>도 같은 프레임의 게임 키 바인딩을 차단하게 한다.<br/>
+        /// <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>도 같은 프레임의 게임 키 바인딩을 차단하게 한다.<br/>
         /// 같은 프레임에 명령이 이미 예약되었어도 이벤트 소비 상태는 갱신하지만,
         /// 텍스트 기록에 적용할 명령은 중복으로 예약하지 않는다.
         /// </summary>

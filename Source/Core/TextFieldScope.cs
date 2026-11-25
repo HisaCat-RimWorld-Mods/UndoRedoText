@@ -4,7 +4,7 @@ using Verse;
 namespace HisaCat.UndoRedoText.Core
 {
     /// <summary>
-    /// <see cref="Patch.TextFieldPatch"/>의 Harmony Prefix와 Postfix 사이에서 실행 취소 기록을 동기화한다.<br/>
+    /// <see cref="Patch.Patch_GUI_DoTextField"/>의 Harmony Prefix와 Postfix 사이에서 실행 취소 기록을 동기화한다.<br/>
     /// 같은 <see cref="Root.OnGUI"/> 호출에서는 <see cref="OnGUIScope.Begin"/>이 먼저 단축키를 예약하고,
     /// <see cref="TextFieldScope.Begin"/>이 명령을 적용한 뒤 원본 텍스트 필드가 실행되고
     /// <see cref="TextFieldScope.End"/>가 결과를 기록한다.<br/>
@@ -21,7 +21,7 @@ namespace HisaCat.UndoRedoText.Core
         public sealed class InvocationState
         {
             /// <summary>
-            /// <see cref="Patch.TextFieldPatch"/>의 Prefix와 Postfix 모두 기록 처리를 건너뛸지 나타낸다.<br/>
+            /// <see cref="Patch.Patch_GUI_DoTextField"/>의 Prefix와 Postfix 모두 기록 처리를 건너뛸지 나타낸다.<br/>
             /// PasswordField 또는 읽기 전용 필드가 이에 해당한다.
             /// </summary>
             public bool Skip;

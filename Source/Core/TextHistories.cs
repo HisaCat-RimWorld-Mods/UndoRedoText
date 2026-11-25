@@ -71,7 +71,7 @@ namespace HisaCat.UndoRedoText.Core
 
         /// <summary>
         /// 지정한 윈도우가 소유한 모든 입력란 기록과 예약 명령을 제거한다.
-        /// <see cref="Patch.TextWindowClosePatch"/>가 <see cref="Window.Close"/> 본문 실행 전에 호출한다.
+        /// <see cref="Patch.Patch_Window_Close"/>가 <see cref="Window.Close"/> 본문 실행 전에 호출한다.
         /// </summary>
         public static void ClearWindow(Window window)
         {

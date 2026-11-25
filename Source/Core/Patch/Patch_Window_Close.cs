@@ -9,7 +9,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// 이 패치는 닫기 본문이 실행되기 전에 수명을 명시적으로 끝낸다.
     /// </summary>
     [HarmonyPatch(typeof(Window), nameof(Window.Close))]
-    internal static class TextWindowClosePatch
+    internal static class Patch_Window_Close
     {
         /// <summary>
         /// 원본 <see cref="Window.Close"/>가 윈도우 상태를 바꾸기 전에

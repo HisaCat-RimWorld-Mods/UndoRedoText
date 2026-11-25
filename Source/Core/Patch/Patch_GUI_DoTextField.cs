@@ -18,7 +18,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// 버전별 패치 대상은 <see cref="Prepare"/>로 선택, <see cref="TargetMethod"/>가 Harmony에 반환.
     /// </summary>
     [HarmonyPatch]
-    internal static class TextFieldPatch
+    internal static class Patch_GUI_DoTextField
     {
         private static MethodBase textField;
 
@@ -27,9 +27,9 @@ namespace HisaCat.UndoRedoText.Core.Patch
         /// 현재 버전에 맞는 패치 대상을 찾는다.<br/>
         /// 1.6 이하에서는 여러 <c>GUI.DoTextField</c> 오버로드가 최종적으로 호출하는 8개 매개변수 오버로드를 형식으로 찾아 선택한다.<br/>
         /// 1.7 이상에서는 <c>GUI.TextFieldImpl</c>과 컨트롤 ID, 커서 동기화에 필요한 비공개 멤버를 찾는다.<br/>
-        /// 필요한 메서드나 멤버를 찾지 못하면 <see cref="TextFieldPatch"/> 적용을 건너뛴다.
-        /// 이 경우 입력 기록이 생성되지 않으므로 <see cref="TextInputRoutePatch"/>,
-        /// <see cref="PasswordFieldPatch"/>, <see cref="ConsumedKeyBindingPatch"/>도
+        /// 필요한 메서드나 멤버를 찾지 못하면 <see cref="Patch_GUI_DoTextField"/> 적용을 건너뛴다.
+        /// 이 경우 입력 기록이 생성되지 않으므로 <see cref="Patch_Root_OnGUI"/>,
+        /// <see cref="Patch_GUI_PasswordField"/>, <see cref="Patch_KeyBindingDef_JustPressed"/>도
         /// 단축키를 소비하거나 기록 상태를 바꾸지 않고 기능 전체가 사실상 비활성화된다.
         /// </summary>
         [HarmonyPrepare]

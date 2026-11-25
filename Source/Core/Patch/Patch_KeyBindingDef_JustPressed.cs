@@ -11,7 +11,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// 실행 취소 또는 다시 실행으로 소비되었다면 결과를 거짓으로 변경한다.
     /// </summary>
     [HarmonyPatch(typeof(KeyBindingDef), nameof(KeyBindingDef.JustPressed), MethodType.Getter)]
-    internal static class ConsumedKeyBindingPatch
+    internal static class Patch_KeyBindingDef_JustPressed
     {
         /// <summary>
         /// 원본 getter가 이미 참을 반환한 키 바인딩만 검사한다.
