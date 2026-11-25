@@ -44,6 +44,14 @@ If the game reuses the same text field for another target and the text is exactl
 
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
 
+## Compatibility
+
+Should be compatible with most mods.
+
+## Save compatibility
+
+This mod does not modify save files, so you can add or remove it at any time.
+
 ## License
 
 - MIT

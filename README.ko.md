@@ -44,6 +44,14 @@ Home/End만 누르면 줄의 앞/끝 이동은 게임이 그대로 처리하며,
 
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
 
+## 호환성
+
+대부분의 모드와 호환되어야 합니다.
+
+## 세이브 호환성
+
+이 모드는 세이브 파일을 수정하지 않으므로 언제든 추가/삭제가 가능합니다.
+
 ## 라이선스
 
 - MIT
