@@ -7,7 +7,10 @@ namespace HisaCat.UndoRedoText.Core
     /// <summary>
     /// IMGUI 컨트롤 ID별 <see cref="TextHistory"/>를 생성하고 수명을 관리한다.<br/>
     /// 소유 윈도우가 닫히거나 입력란이 화면에서 사라지면 해당 기록을 제거한다.<br/>
-    /// 논리적 대상은 컨트롤 ID와 전달된 문자열 변화로만 구분하므로, 게임이 같은 ID를 다른 대상에
+    /// RimWorld 1.7에서는 <c>GUI.SetNextControlName</c> 이름
+    /// (예: <c>QuickSearchWidget_*</c>, <c>RenameField</c>)도 함께 추적한다.
+    /// 숫자 ID만 쓰면 Prefix 예측과 포커스/확정 ID가 어긋나 단축키가 실패할 수 있다.<br/>
+    /// 논리적 대상은 컨트롤 ID/이름과 전달된 문자열 변화로만 구분하므로, 게임이 같은 키를 다른 대상에
     /// 재사용하면서 같은 문자열을 전달하면 대상 교체를 감지하지 못하고 기존 기록을 이어서 사용한다.
     /// </summary>
     internal static class TextHistories
@@ -15,8 +18,17 @@ namespace HisaCat.UndoRedoText.Core
         /// <summary>IMGUI 컨트롤 ID별 실행 취소 기록.</summary>
         private static readonly Dictionary<int, TextHistory> histories = new();
 
+        /// <summary>
+        /// 컨트롤 이름과 현재 추적 중인 컨트롤 ID.
+        /// 이름 있는 입력란은 ID가 바뀌어도 <see cref="Remap"/>으로 같은 기록을 유지한다.
+        /// </summary>
+        private static readonly Dictionary<string, int> nameToTrackedId = new();
+
         /// <summary>제거할 컨트롤 ID를 임시로 담는 재사용 버퍼.</summary>
         private static readonly List<int> removeBuffer = new();
+
+        /// <summary><see cref="nameToTrackedId"/> 정리용 임시 버퍼.</summary>
+        private static readonly List<string> nameRemoveBuffer = new();
 
         /// <summary>마지막으로 확인한 포커스 입력란 ID. 일시적인 포커스 ID 0을 보완할 때 사용한다.</summary>
         private static int lastFocusedId;
@@ -31,16 +43,32 @@ namespace HisaCat.UndoRedoText.Core
 
         /// <summary>
         /// 입력란의 기존 기록을 가져오거나 현재 상태로 새 기록을 만든다.<br/>
+        /// <paramref name="controlName"/>이 있으면 이전에 같은 이름으로 추적하던 ID와 다를 때
+        /// <see cref="Remap"/>으로 기록을 이어 받는다.<br/>
         /// 기존 기록에서 문자열이 달라졌으면 <see cref="TextHistory.AdoptExternal"/>로
         /// 게임 또는 호출자가 바꾼 값으로 처리하고, 커서 위치를 알 수 없으면 기록된 위치를 유지한다.<br/>
         /// 소유 윈도우와 마지막 표시 프레임도 갱신하여 <see cref="ClearWindow"/>와
         /// <see cref="Prune"/>이 기록의 수명을 판단할 수 있게 한다.
         /// </summary>
-        public static TextHistory Prepare(int id, string text, int cursor, int select, bool cursorKnown, Window owner)
+        public static TextHistory Prepare(
+            int id,
+            string text,
+            int cursor,
+            int select,
+            bool cursorKnown,
+            Window owner,
+            string controlName = null)
         {
+            if (string.IsNullOrEmpty(controlName) == false)
+            {
+                if (nameToTrackedId.TryGetValue(controlName, out int tracked) && tracked != id)
+                    Remap(tracked, id);
+                nameToTrackedId[controlName] = id;
+            }
+
             bool hasWindow = owner != null;
             text ??= "";
-            if (!histories.TryGetValue(id, out TextHistory history))
+            if (histories.TryGetValue(id, out TextHistory history) == false)
             {
                 history = new TextHistory
                 {
@@ -58,7 +86,7 @@ namespace HisaCat.UndoRedoText.Core
             history.HasWindow = hasWindow;
             history.WindowId = hasWindow ? owner.ID : 0;
             history.LastSeenFrame = Time.frameCount;
-            if (!cursorKnown)
+            if (cursorKnown == false)
             {
                 cursor = history.Cursor;
                 select = history.Select;
@@ -105,9 +133,9 @@ namespace HisaCat.UndoRedoText.Core
             foreach (KeyValuePair<int, TextHistory> pair in histories)
             {
                 TextHistory history = pair.Value;
-                bool closed = history.HasWindow && Find.WindowStack != null && !IsWindowOpen(history.WindowId);
+                bool closed = history.HasWindow && Find.WindowStack != null && IsWindowOpen(history.WindowId) == false;
                 bool stillFocused = pair.Key == focused || pair.Key == lastFocusedId;
-                if (closed || (history.LastSeenFrame != frame && !stillFocused))
+                if (closed || (history.LastSeenFrame != frame && stillFocused == false))
                     removeBuffer.Add(pair.Key);
             }
 
@@ -115,7 +143,7 @@ namespace HisaCat.UndoRedoText.Core
                 Forget(removeBuffer[i]);
             removeBuffer.Clear();
 
-            if (!histories.ContainsKey(lastFocusedId))
+            if (histories.ContainsKey(lastFocusedId) == false)
                 lastFocusedId = 0;
         }
 
@@ -127,6 +155,46 @@ namespace HisaCat.UndoRedoText.Core
                 lastFocusedId = 0;
             TextShortcut.Disarm(id);
             TextNavigation.Disarm(id);
+
+            foreach (KeyValuePair<string, int> pair in nameToTrackedId)
+            {
+                if (pair.Value == id)
+                    nameRemoveBuffer.Add(pair.Key);
+            }
+
+            for (int i = 0; i < nameRemoveBuffer.Count; i++)
+                nameToTrackedId.Remove(nameRemoveBuffer[i]);
+            nameRemoveBuffer.Clear();
+        }
+
+        /// <summary>
+        /// 기록을 <paramref name="fromId"/>에서 <paramref name="toId"/>로 옮긴다.<br/>
+        /// RimWorld 1.7에서 이름 있는 입력란은 Prefix 예측 ID와
+        /// <c>TextFieldImpl</c> 확정 ID가 달라질 수 있다. 잘못된 키에 남으면 포커스/단축키가 실패한다.
+        /// </summary>
+        public static void Remap(int fromId, int toId)
+        {
+            if (fromId == 0 || toId == 0 || fromId == toId)
+                return;
+            if (histories.TryGetValue(fromId, out TextHistory history) == false)
+                return;
+
+            histories.Remove(fromId);
+            histories[toId] = history;
+            if (lastFocusedId == fromId)
+                lastFocusedId = toId;
+            TextShortcut.Disarm(fromId);
+            TextNavigation.Disarm(fromId);
+
+            foreach (KeyValuePair<string, int> pair in nameToTrackedId)
+            {
+                if (pair.Value == fromId)
+                    nameRemoveBuffer.Add(pair.Key);
+            }
+
+            for (int i = 0; i < nameRemoveBuffer.Count; i++)
+                nameToTrackedId[nameRemoveBuffer[i]] = toId;
+            nameRemoveBuffer.Clear();
         }
 
         /// <summary>
@@ -163,7 +231,7 @@ namespace HisaCat.UndoRedoText.Core
             // 키 이벤트에서 보고되는 일시적인 0을 실제 포커스 해제로 간주하지 않는다.
             // 여기서 마지막 ID를 지우면 다음 키 이벤트도 ID가 0일 때 명령을 입력란으로 전달할 수 없다.
             // 반대로 포인터 이벤트에서 0이 되었다면 사용자가 입력란 밖으로 포커스를 옮긴 것으로 처리한다.
-            if (now == 0 && !IsPointer(Event.current))
+            if (now == 0 && IsPointer(Event.current) == false)
                 return;
 
             CloseOpenGroup(lastFocusedId);
@@ -171,12 +239,31 @@ namespace HisaCat.UndoRedoText.Core
         }
 
         /// <summary>
-        /// 실행 취소 또는 다시 실행 명령을 예약할 추적 중인 입력란 ID를 구한다.<br/>
-        /// 현재 <see cref="GUIUtility.keyboardControl"/>이 <see cref="histories"/>에 없으면 대상이 아니며,
-        /// 값이 0일 때만 마지막으로 확인한 <see cref="lastFocusedId"/>를 대신 사용한다.
+        /// 단축키를 예약할 추적 중인 입력란 ID를 구한다.<br/>
+        /// 이름 있는 입력란은 <see cref="GUI.GetNameOfFocusedControl"/>과 <see cref="nameToTrackedId"/>를 먼저 보고,
+        /// 없으면 <see cref="GUIUtility.keyboardControl"/>, 마지막으로 <see cref="lastFocusedId"/>를 쓴다.
         /// </summary>
         public static bool TryFocusedId(out int id)
         {
+            string focusedName = GUI.GetNameOfFocusedControl();
+            if (string.IsNullOrEmpty(focusedName) == false
+                && nameToTrackedId.TryGetValue(focusedName, out int tracked))
+            {
+                int keyboard = GUIUtility.keyboardControl;
+                if (keyboard != 0 && keyboard != tracked)
+                {
+                    Remap(tracked, keyboard);
+                    tracked = keyboard;
+                    nameToTrackedId[focusedName] = keyboard;
+                }
+
+                if (histories.ContainsKey(tracked))
+                {
+                    id = tracked;
+                    return true;
+                }
+            }
+
             id = GUIUtility.keyboardControl;
             if (id != 0 && histories.ContainsKey(id))
                 return true;
@@ -197,7 +284,7 @@ namespace HisaCat.UndoRedoText.Core
         /// </summary>
         private static void CloseOpenGroup(int id)
         {
-            if (id == 0 || !histories.TryGetValue(id, out TextHistory history))
+            if (id == 0 || histories.TryGetValue(id, out TextHistory history) == false)
                 return;
 
             history.CloseGroup();

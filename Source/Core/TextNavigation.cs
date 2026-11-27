@@ -24,9 +24,8 @@ namespace HisaCat.UndoRedoText.Core
     /// Ctrl/Command(+Shift)+Home/End로 문서 맨앞/맨끝 이동과 선택을 처리한다.<br/>
     /// RimWorld 1.4~1.6의 Unity <c>TextEditor</c>는 줄 단위 Home/End만 매핑하고
     /// 문서 단위 Ctrl(+Shift)+Home/End는 처리하지 않는다.
-    /// 1.7은 일부 경로에서 문서 단위 이동이 가능하지만, 포커스된 입력란에서는
-    /// 이 모드가 같은 단축키를 소비해 게임 키 바인딩과 충돌하지 않게 한다.<br/>
-    /// Undo/Redo와 달리 텍스트 내용은 바꾸지 않고 커서/선택만 바꾸므로
+    /// 1.7에서도 이 모드가 같은 단축키를 소비해 게임 키 바인딩과 충돌하지 않게 한다.<br/>
+    /// Undo/Redo와 달리 텍스트는 바꾸지 않고 커서/선택만 바꾸므로
     /// <see cref="TextHistory"/> 스택에 새 단계를 만들지 않는다.
     /// </summary>
     internal static class TextNavigation
@@ -177,66 +176,78 @@ namespace HisaCat.UndoRedoText.Core
             return current.type == EventType.KeyDown || current.rawType == EventType.KeyDown;
         }
 
+        /// <summary>
+        /// Ctrl 또는 Command가 눌렸는지 확인한다.
+        /// <see cref="InputUtility"/>와 Event 속성/modifiers를 순서대로 본다.
+        /// </summary>
         private static bool CtrlHeld(Event current)
         {
-#if RIMWORLD_1_7_OR_NEWER
-            return current.control || current.command;
-#else
-            if (InputUtility.IsLeftCtrlOrCmdHeld() || InputUtility.IsRightCtrlOrCmdHeld())
+            if (InputUtility.IsCtrlOrCmdHeld())
                 return true;
 
-            return current.control || current.command;
+            if (current.control || current.command)
+                return true;
+
+#if RIMWORLD_1_7_OR_NEWER
+            return (current.modifiers & (EventModifiers.Control | EventModifiers.Command)) != 0;
+#else
+            return false;
 #endif
         }
 
+        /// <summary>
+        /// Shift가 눌렸는지 확인한다. <see cref="InputUtility"/>와 Event를 함께 본다.
+        /// </summary>
         private static bool ShiftHeld(Event current)
         {
-#if RIMWORLD_1_7_OR_NEWER
-            return current.shift;
-#else
             if (InputUtility.IsShiftHeld())
                 return true;
 
-            return current.shift;
+#if RIMWORLD_1_7_OR_NEWER
+            if ((current.modifiers & EventModifiers.Shift) != 0)
+                return true;
 #endif
+            return current.shift;
         }
 
 #pragma warning disable RCS1163
+        /// <summary>
+        /// Alt가 눌렸는지 확인한다. true면 Ctrl 단축키를 거부한다.
+        /// </summary>
         private static bool AltHeld(Event current)
         {
+            if (InputUtility.IsAltHeld())
+                return true;
+
 #if RIMWORLD_1_7_OR_NEWER
-            return current.alt;
+            return (current.modifiers & EventModifiers.Alt) != 0;
 #else
-            return InputUtility.IsAltHeld();
+            return current.alt;
 #endif
         }
 #pragma warning restore RCS1163
 
         /// <summary>
-        /// Home 또는 End 키인지 판별한다.
-        /// RimWorld 1.6 이하에서 keyCode가 Ctrl/Command 자체로 보고되면 실제 Home/End 입력으로 보완한다.
+        /// Home 또는 End인지 판별한다.
+        /// keyCode가 없거나 Ctrl/Command 자체면 <see cref="InputUtility.WasKeyPressed"/>로 보완한다.
         /// </summary>
         private static KeyCode NavigationKey(Event current)
         {
             KeyCode key = current.keyCode;
-#if RIMWORLD_1_7_OR_NEWER
-            return key;
-#else
             if (key == KeyCode.None || InputUtility.IsCtrlOrCmdKey(key))
             {
-                if (Input.GetKeyDown(KeyCode.Home))
+                if (InputUtility.WasKeyPressed(KeyCode.Home))
                     return KeyCode.Home;
-                if (Input.GetKeyDown(KeyCode.End))
+                if (InputUtility.WasKeyPressed(KeyCode.End))
                     return KeyCode.End;
             }
 
             return key;
-#endif
         }
 
         /// <summary>
         /// 소비한 Home/End 키를 이번 프레임 동안 기억한다.
-        /// RimWorld 1.6 이하에서 keyCode가 Ctrl/Command로 보고되면 명령에 맞는 Home/End로 보완한다.
+        /// keyCode가 없거나 Ctrl/Command로 보고되면 명령에 맞는 Home/End로 보완한다.
         /// </summary>
         private static void Remember(Event current, TextNavCommand command)
         {

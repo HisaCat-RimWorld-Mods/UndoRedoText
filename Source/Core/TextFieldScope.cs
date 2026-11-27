@@ -41,6 +41,12 @@ namespace HisaCat.UndoRedoText.Core
             /// <summary>대상 IMGUI 컨트롤 ID.</summary>
             public int Id;
 
+            /// <summary>
+            /// RimWorld 1.7의 <c>GUI.SetNextControlName</c> 예약 이름.
+            /// Postfix에서 예측 ID와 확정 ID가 다를 때 <see cref="TextHistories.Remap"/>에 쓴다.
+            /// </summary>
+            public string ControlName;
+
             /// <summary>Prefix가 명령을 적용하기 전에 원본 입력란에서 받은 문자열.</summary>
             public string OriginalText = "";
 
@@ -69,10 +75,18 @@ namespace HisaCat.UndoRedoText.Core
         /// Snapshot이 적용되면 <see cref="InvocationState.CommandApplied"/>가,
         /// 문서 이동만 적용되면 <see cref="InvocationState.NavigationApplied"/>가 참이다.
         /// </summary>
-        public static InvocationState Begin(int id, string text, int cursor, int select, bool cursorKnown, Window owner, bool readOnly)
+        public static InvocationState Begin(
+            int id,
+            string text,
+            int cursor,
+            int select,
+            bool cursorKnown,
+            Window owner,
+            bool readOnly,
+            string controlName = null)
         {
             // Postfix에서 Undo/Redo 적용 전후의 문자열을 비교해 GUI.changed를 보정할 수 있도록 원문을 보관한다.
-            var state = new InvocationState { Id = id, OriginalText = text ?? "" };
+            var state = new InvocationState { Id = id, ControlName = controlName, OriginalText = text ?? "" };
             if (PasswordFieldScope.IsDrawing || readOnly)
             {
                 // PasswordField에는 이벤트 종류에 따라 마스크 문자열만 전달될 수 있고,
@@ -83,12 +97,24 @@ namespace HisaCat.UndoRedoText.Core
                 return state;
             }
 
+#if RIMWORLD_1_7_OR_NEWER
+            // 이름 있는 입력란은 포커스 이름이 같으면 keyboardControl을 확정 ID로 본다.
+            if (string.IsNullOrEmpty(controlName) == false
+                && GUI.GetNameOfFocusedControl() == controlName
+                && GUIUtility.keyboardControl != 0)
+            {
+                id = GUIUtility.keyboardControl;
+                state.Id = id;
+                cursorKnown = true;
+            }
+#endif
+
             // 포커스는 TextShortcut.TryClaim/TextNavigation.TryClaim의 직접 판별 경로에 필요하다.
             // Arm으로 예약된 명령은 아직 포커스가 없어도 armedId가 일치하면 가져갈 수 있다.
             bool focusedNow = GUIUtility.keyboardControl == id;
             // 기존 기록을 가져오거나 새로 만들고, 호출자가 바꾼 문자열은 외부 변경 정책에 따라 채택한다.
-            // 소유 윈도우와 현재 프레임도 갱신되어 닫히거나 더 이상 그려지지 않는 기록을 정리할 수 있다.
-            TextHistory history = TextHistories.Prepare(id, text, cursor, select, cursorKnown, owner);
+            // controlName이 있으면 이전 ID의 기록을 이어 받는다.
+            TextHistory history = TextHistories.Prepare(id, text, cursor, select, cursorKnown, owner, controlName);
             if (focusedNow)
                 TextHistories.NoteFocus(id);
 

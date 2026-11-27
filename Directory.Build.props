@@ -5,7 +5,7 @@
 
 		<ModName>Undo Redo Text</ModName>
 		<ModProjectName>UndoRedoText</ModProjectName>
-		<ModVersion>1.0.0</ModVersion>
+		<ModVersion>1.1.0</ModVersion>
 		<ModAuthors>HisaCat</ModAuthors>
 		<ModCompany>$(ModAuthors)</ModCompany>
 	</PropertyGroup>
