@@ -12,7 +12,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// 따라서 현재로서는 해당 범위에서 처리되는 텍스트 필드를 실행 취소 기록 대상에서 제외한다.
     /// </summary>
     [HarmonyPatch]
-    internal static class PasswordFieldPatch
+    internal static class Patch_GUI_PasswordField
     {
         /// <summary>
         /// <see cref="GUI"/>에 선언된 모든 <c>PasswordField</c> 오버로드를 찾아 패치 대상으로 반환한다.

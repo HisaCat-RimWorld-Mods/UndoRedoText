@@ -17,7 +17,7 @@ namespace HisaCat.UndoRedoText.Core
     /// <see cref="TextFieldScope.Begin"/>이 <see cref="TryClaim"/>과 <see cref="TextHistory.TryApply"/>를 통해
     /// 해당 컨트롤 ID의 기록에 명령을 적용한다. 예약된 ID가 일치하면 Unity가 아직 포커스를
     /// 설정하지 않은 입력란도 명령을 가져갈 수 있다.<br/>
-    /// 소비한 키는 <see cref="Patch.ConsumedKeyBindingPatch"/>가 같은 프레임의
+    /// 소비한 키는 <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>가 같은 프레임의
     /// <see cref="Verse.KeyBindingDef.JustPressed"/>도 막을 수 있도록 별도로 기억한다.
     /// 문서 맨앞/맨끝 이동은 <see cref="TextNavigation"/>이 처리하며,
     /// 프레임 점유와 소비 키 기억은 이 클래스의 API를 공유한다.
@@ -82,7 +82,7 @@ namespace HisaCat.UndoRedoText.Core
 
         /// <summary>
         /// 지정한 키가 이번 프레임에 텍스트 입력란의 단축키로 소비되었는지 확인한다.
-        /// <see cref="Patch.ConsumedKeyBindingPatch"/>가 <see cref="Verse.KeyBindingDef.JustPressed"/>의
+        /// <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>가 <see cref="Verse.KeyBindingDef.JustPressed"/>의
         /// 결과를 거짓으로 바꾸어 같은 키의 인게임 단축키를 함께 막을 때 사용한다.
         /// </summary>
         public static bool ConsumedKey(KeyCode key)
@@ -105,7 +105,7 @@ namespace HisaCat.UndoRedoText.Core
         /// <summary>
         /// <see cref="Verse.Root.OnGUI"/> Prefix에서 추적 중인 입력란 ID에 적용할 명령을 예약한다.<br/>
         /// KeyDown 이벤트는 <see cref="Event.Use"/>로 소비하고 <see cref="Remember"/>로 키를 남겨,
-        /// <see cref="Patch.ConsumedKeyBindingPatch"/>도 같은 프레임의 게임 키 바인딩을 차단하게 한다.<br/>
+        /// <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>도 같은 프레임의 게임 키 바인딩을 차단하게 한다.<br/>
         /// 같은 프레임에 명령이 이미 예약되었어도 이벤트 소비 상태는 갱신하지만,
         /// 텍스트 기록에 적용할 명령은 중복으로 예약하지 않는다.
         /// </summary>
@@ -235,63 +235,62 @@ namespace HisaCat.UndoRedoText.Core
         }
 
         /// <summary>
-        /// Ctrl 또는 Command 수정자가 눌렸는지 확인한다.
-        /// 수정자 정보 없이 <see cref="CtrlUndo"/> 또는 <see cref="CtrlRedo"/> 제어 문자만 있는 이벤트도 포함한다.<br/>
-        /// RimWorld 1.6 이하에서는 IMGUI 이벤트 정보가 빠질 수 있어 실제 키 상태도 함께 확인한다.
+        /// Ctrl 또는 Command가 눌렸는지 확인한다.
+        /// <see cref="InputUtility"/>, Event 속성/modifiers, Ctrl+Z/Y 제어 문자를 순서대로 본다.
         /// </summary>
         private static bool CtrlHeld(Event current)
         {
+            // 수정자는 TextFocus에 가려지지 않는다. Event가 비어도 Input으로 잡는다.
+            if (InputUtility.IsCtrlOrCmdHeld())
+                return true;
+
+            if (current.control || current.command)
+                return true;
+
 #if RIMWORLD_1_7_OR_NEWER
-            if (current.control || current.command)
+            if ((current.modifiers & (EventModifiers.Control | EventModifiers.Command)) != 0)
                 return true;
-
-            return current.character == CtrlUndo || current.character == CtrlRedo;
-#else
-            if (InputUtility.IsLeftCtrlOrCmdHeld() || InputUtility.IsRightCtrlOrCmdHeld())
-                return true;
-
-            if (current.control || current.command)
-                return true;
-
-            return current.character == CtrlUndo || current.character == CtrlRedo;
 #endif
+
+            return current.character == CtrlUndo || current.character == CtrlRedo;
         }
 
         /// <summary>
-        /// Shift 수정자가 눌렸는지 확인한다.
-        /// RimWorld 1.6 이하에서는 IMGUI 이벤트에서 빠질 수 있어 레거시 입력 상태도 함께 확인한다.
+        /// Shift가 눌렸는지 확인한다. <see cref="InputUtility"/>와 Event를 함께 본다.
         /// </summary>
         private static bool ShiftHeld(Event current)
         {
-#if RIMWORLD_1_7_OR_NEWER
-            return current.shift;
-#else
-            if (InputUtility.IsShiftHeld()) return true;
+            if (InputUtility.IsShiftHeld())
+                return true;
 
-            return current.shift;
+#if RIMWORLD_1_7_OR_NEWER
+            if ((current.modifiers & EventModifiers.Shift) != 0)
+                return true;
 #endif
+            return current.shift;
         }
 
 #pragma warning disable RCS1163
         /// <summary>
-        /// Alt 수정자가 눌렸는지 확인한다.
-        /// RimWorld 1.6 이하에서는 레거시 입력 상태를 사용한다.
+        /// Alt가 눌렸는지 확인한다. true면 Ctrl 단축키를 거부한다.
         /// </summary>
         private static bool AltHeld(Event current)
         {
+            if (InputUtility.IsAltHeld())
+                return true;
+
 #if RIMWORLD_1_7_OR_NEWER
-            return current.alt;
+            return (current.modifiers & EventModifiers.Alt) != 0;
 #else
-            return InputUtility.IsAltHeld();
+            return current.alt;
 #endif
         }
 #pragma warning restore RCS1163
 
         /// <summary>
-        /// 실행 취소 또는 다시 실행 단축키에 해당하는 <see cref="KeyCode"/>를 구한다.
-        /// keyCode가 없으면 제어 문자나 문자 값으로 Z 또는 Y를 판별한다.<br/>
-        /// RimWorld 1.6 이하에서 keyCode가 Ctrl/Command 키 자체로 보고된 경우에는
-        /// 실제로 눌린 Z 또는 Y 키를 확인하여 보완한다.
+        /// 실행 취소/다시 실행에 해당하는 <see cref="KeyCode"/>를 구한다.
+        /// keyCode가 없으면 제어 문자/문자 값으로 Z 또는 Y를 판별하고,
+        /// keyCode가 없거나 Ctrl/Command 자체면 <see cref="InputUtility.WasKeyPressed"/>로 보완한다.
         /// </summary>
         private static KeyCode ShortcutKey(Event current)
         {
@@ -305,19 +304,15 @@ namespace HisaCat.UndoRedoText.Core
                     return KeyCode.Y;
             }
 
-#if RIMWORLD_1_7_OR_NEWER
-            return key;
-#else
             if (key == KeyCode.None || InputUtility.IsCtrlOrCmdKey(key))
             {
-                if (Input.GetKeyDown(KeyCode.Z))
+                if (InputUtility.WasKeyPressed(KeyCode.Z))
                     return KeyCode.Z;
-                if (Input.GetKeyDown(KeyCode.Y))
+                if (InputUtility.WasKeyPressed(KeyCode.Y))
                     return KeyCode.Y;
             }
 
             return key;
-#endif
         }
     }
 }

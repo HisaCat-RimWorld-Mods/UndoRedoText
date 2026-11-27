@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
-using HisaCat.UndoRedoText.Core;
 using HisaCat.UndoRedoText.Core.Patch;
 using UnityEngine;
 
@@ -31,13 +30,13 @@ namespace HisaCat.UndoRedoText.Accessors
 
         /// <summary>
         /// GUI 전역 상태의 커서 위치를 읽는다. <see cref="Prepare"/>가 성공한
-        /// <see cref="TextFieldPatch"/>의 포커스된 텍스트 필드 Prefix/Postfix에서만 사용한다.
+        /// <see cref="Patch_GUI_DoTextField"/>의 포커스된 텍스트 필드 Prefix/Postfix에서만 사용한다.
         /// </summary>
         public static int Caret => (int)caretIndex.GetValue(null);
 
         /// <summary>
         /// GUI 전역 상태의 선택 기준점을 읽는다. <see cref="Prepare"/>가 성공한
-        /// <see cref="TextFieldPatch"/>의 포커스된 텍스트 필드 Prefix/Postfix에서만 사용한다.
+        /// <see cref="Patch_GUI_DoTextField"/>의 포커스된 텍스트 필드 Prefix/Postfix에서만 사용한다.
         /// </summary>
         public static int Anchor => (int)selectAnchor.GetValue(null);
 
@@ -45,7 +44,7 @@ namespace HisaCat.UndoRedoText.Accessors
         /// 필수 비공개 GUI 필드와 메서드를 찾아 연결한다. 필수 멤버가 없으면 실패한다.<br/>
         /// <c>_syncedEditorId</c> 등 동기화 보조 필드는 없어도 기본 커서 반영이 가능하므로 선택적으로 사용한다.
         /// <c>_repeatedNameToId.TryGetValue</c>는 같은 이름이 반복된 컨트롤의 ID를 정확히 예측하는 데
-        /// 필요하므로 찾지 못하면 <see cref="TextFieldPatch"/> 전체 바인딩을 실패시킨다.
+        /// 필요하므로 찾지 못하면 <see cref="Patch_GUI_DoTextField"/> 전체 바인딩을 실패시킨다.
         /// </summary>
         public static bool Prepare()
         {
@@ -72,15 +71,41 @@ namespace HisaCat.UndoRedoText.Accessors
         }
 
         /// <summary>
-        /// GUI가 이름과 화면 위치를 처리하는 순서를 재현하여 입력란에 할당될 컨트롤 ID를 예측한다.<br/>
-        /// 다음 컨트롤 이름이 없으면 <c>ControlIdFor(rect)</c>로 위치 기반 ID를 구하고,
-        /// 이름이 있으면 같은 이름의 등장 횟수에 따라 최초 또는 반복 ID를 선택한다.
-        /// <c>TextFieldImpl</c>이 내부 상태를 소비하기 전인 Harmony prefix에서 호출해야 같은 ID를 얻을 수 있다.
+        /// <c>GUI.SetNextControlName</c>으로 예약된 다음 컨트롤 이름을 소비하지 않고 읽는다.
+        /// Prefix에서 이름 있는 입력란의 기록/포커스를 맞출 때 사용한다.
+        /// </summary>
+        public static string PeekNextControlName()
+            => nextControlName.GetValue(null) as string;
+
+        /// <summary>
+        /// <c>_nameToId</c>에 등록된 컨트롤 이름의 확정 ID를 읽는다.
+        /// <c>TextFieldImpl</c>이 이름을 소비한 뒤 Prefix 예측 ID와 대조할 때 사용한다.
+        /// </summary>
+        public static bool TryGetIdForName(string name, out int id)
+        {
+            id = 0;
+            if (string.IsNullOrEmpty(name))
+                return false;
+
+            var named = (Dictionary<string, int>)nameToId.GetValue(null);
+            return named.TryGetValue(name, out id);
+        }
+
+        /// <summary>
+        /// <c>TextFieldImpl</c>이 이름/위치를 소비하기 전에 할당될 컨트롤 ID를 예측한다.<br/>
+        /// 이름이 있고 그 이름에 이미 포커스가 있으면 <see cref="GUIUtility.keyboardControl"/>을 쓴다.
+        /// 이름만으로 새로 계산한 예측 ID와 포커스 ID가 어긋나면 단축키 예약/기록 조회가 실패한다.<br/>
+        /// 그 외에는 이름 등장 횟수로 최초/반복 ID를 고르고, 이름이 없으면 <c>ControlIdFor(rect)</c>를 쓴다.
+        /// Harmony Prefix에서만 호출해야 한다.
         /// </summary>
         public static int PredictId(Rect rect)
         {
             if (nextControlName.GetValue(null) is not string name)
                 return (int)controlIdFor.Invoke(null, new object[] { rect });
+
+            // 이미 포커스된 이름이면 keyboardControl이 확정 ID다.
+            if (GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl() == name)
+                return GUIUtility.keyboardControl;
 
             var occurrences = (Dictionary<string, int>)nameOccurrences.GetValue(null);
             occurrences.TryGetValue(name, out int occurrence);

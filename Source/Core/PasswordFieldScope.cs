@@ -23,7 +23,7 @@ namespace HisaCat.UndoRedoText.Core
 
         /// <summary>
         /// PasswordField 호출의 중첩 깊이를 한 단계 줄인다.<br/>
-        /// 정상적인 <see cref="Patch.PasswordFieldPatch"/> Harmony Prefix/Finalizer 호출 쌍에서는 깊이가 항상 1 이상이며,
+        /// 정상적인 <see cref="Patch.Patch_GUI_PasswordField"/> Harmony Prefix/Finalizer 호출 쌍에서는 깊이가 항상 1 이상이며,
         /// 조건 검사는 예상치 못한 호출 불균형에도 음수가 되지 않게 하는 방어 코드다.
         /// </summary>
         public static void End()

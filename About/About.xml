@@ -3,7 +3,7 @@
     <name>Undo Redo Text</name>
     <author>HisaCat</author>
     <packageId>cat.hisa.rimworld.mod.UndoRedoText</packageId>
-    <modVersion>1.0.0</modVersion>
+    <modVersion>1.1.0</modVersion>
     <url>https://github.com/HisaCat-RimWorld-Mods/UndoRedoText</url>
     <supportedVersions>
         <li>1.4</li>

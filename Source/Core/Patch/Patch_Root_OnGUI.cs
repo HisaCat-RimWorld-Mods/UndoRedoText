@@ -10,7 +10,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// PasswordField 깊이와 단축키 예약을 초기화/정리하고, Repaint에서는 오래된 기록도 제거한다.
     /// </summary>
     [HarmonyPatch(typeof(Root), nameof(Root.OnGUI))]
-    internal static class TextInputRoutePatch
+    internal static class Patch_Root_OnGUI
     {
         /// <summary>
         /// 윈도우와 텍스트 필드가 그려지기 전에 <see cref="OnGUIScope.Begin"/>을 호출하여

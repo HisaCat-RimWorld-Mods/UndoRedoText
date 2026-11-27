@@ -18,7 +18,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
     /// 버전별 패치 대상은 <see cref="Prepare"/>로 선택, <see cref="TargetMethod"/>가 Harmony에 반환.
     /// </summary>
     [HarmonyPatch]
-    internal static class TextFieldPatch
+    internal static class Patch_GUI_DoTextField
     {
         private static MethodBase textField;
 
@@ -27,9 +27,9 @@ namespace HisaCat.UndoRedoText.Core.Patch
         /// 현재 버전에 맞는 패치 대상을 찾는다.<br/>
         /// 1.6 이하에서는 여러 <c>GUI.DoTextField</c> 오버로드가 최종적으로 호출하는 8개 매개변수 오버로드를 형식으로 찾아 선택한다.<br/>
         /// 1.7 이상에서는 <c>GUI.TextFieldImpl</c>과 컨트롤 ID, 커서 동기화에 필요한 비공개 멤버를 찾는다.<br/>
-        /// 필요한 메서드나 멤버를 찾지 못하면 <see cref="TextFieldPatch"/> 적용을 건너뛴다.
-        /// 이 경우 입력 기록이 생성되지 않으므로 <see cref="TextInputRoutePatch"/>,
-        /// <see cref="PasswordFieldPatch"/>, <see cref="ConsumedKeyBindingPatch"/>도
+        /// 필요한 메서드나 멤버를 찾지 못하면 <see cref="Patch_GUI_DoTextField"/> 적용을 건너뛴다.
+        /// 이 경우 입력 기록이 생성되지 않으므로 <see cref="Patch_Root_OnGUI"/>,
+        /// <see cref="Patch_GUI_PasswordField"/>, <see cref="Patch_KeyBindingDef_JustPressed"/>도
         /// 단축키를 소비하거나 기록 상태를 바꾸지 않고 기능 전체가 사실상 비활성화된다.
         /// </summary>
         [HarmonyPrepare]
@@ -128,8 +128,20 @@ namespace HisaCat.UndoRedoText.Core.Patch
         [HarmonyPrefix]
         private static void Prefix(Rect rect, ref string text, GUIStyle style, bool multiline, out TextFieldScope.InvocationState __state)
         {
+            // SetNextControlName 예약값(예: QuickSearchWidget_*, RenameField). 소비하지 않고 읽는다.
+            string controlName = Acc_GUI.PeekNextControlName();
             int id = Acc_GUI.PredictId(rect);
             bool focused = GUIUtility.keyboardControl == id;
+            // 예측 ID와 keyboardControl이 달라도 포커스 이름이 같으면 그 ID를 쓴다.
+            if (focused == false
+                && string.IsNullOrEmpty(controlName) == false
+                && GUI.GetNameOfFocusedControl() == controlName
+                && GUIUtility.keyboardControl != 0)
+            {
+                id = GUIUtility.keyboardControl;
+                focused = true;
+            }
+
             __state = TextFieldScope.Begin(
                 id,
                 text,
@@ -137,7 +149,8 @@ namespace HisaCat.UndoRedoText.Core.Patch
                 focused ? Acc_GUI.Anchor : 0,
                 focused,
                 CurrentWindow(),
-                IsReadOnly(style, multiline));
+                IsReadOnly(style, multiline),
+                controlName);
             // TextFieldScope.Begin이 Undo/Redo Snapshot 또는 문서 맨앞/맨끝 커서 이동을 적용했을 수 있다.
             // 둘 다 아니면 원본 입력 상태를 그대로 처리한다.
             if (__state.CommandApplied == false && __state.NavigationApplied == false)
@@ -146,7 +159,7 @@ namespace HisaCat.UndoRedoText.Core.Patch
             // CommandApplied이면 Undo/Redo Snapshot 문자열을, NavigationApplied이면 기존 문자열을 유지한다.
             // text 인수를 맞춘 뒤 커서/선택만 반영한다.
             text = __state.Text;
-            Acc_GUI.ApplyCaret(id, __state.Text, __state.CursorIndex, __state.SelectIndex);
+            Acc_GUI.ApplyCaret(__state.Id, __state.Text, __state.CursorIndex, __state.SelectIndex);
         }
 
         /// <summary>
@@ -159,6 +172,15 @@ namespace HisaCat.UndoRedoText.Core.Patch
             // __state가 없거나 PasswordField/읽기 전용 필드로 Skip된 호출은 기록 동기화에서 제외한다.
             if (__state?.Skip is not false)
                 return;
+
+            // 이름 소비 후 확정 ID가 Prefix 예측과 다르면 기록을 옮긴다.
+            if (string.IsNullOrEmpty(__state.ControlName) == false
+                && Acc_GUI.TryGetIdForName(__state.ControlName, out int actualId)
+                && actualId != __state.Id)
+            {
+                TextHistories.Remap(__state.Id, actualId);
+                __state.Id = actualId;
+            }
 
             // Prefix에서 Undo/Redo 또는 문서 이동 결과를 넣은 호출이면, 원본 메서드가 처리 중 바꿀 수 있는
             // 반환 문자열과 전역 커서/선택 상태를 같은 결과로 다시 확정한다.

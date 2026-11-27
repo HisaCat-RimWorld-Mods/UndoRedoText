@@ -12,12 +12,12 @@ namespace HisaCat.UndoRedoText.Core
     {
         /// <summary>
         /// <see cref="Root.OnGUI"/> 진입 시 호출되어 호출별 임시 상태를 초기화한다.<br/>
-        /// 텍스트 입력란은 윈도우를 그리는 중 <see cref="Patch.TextFieldPatch"/>에서 키를 처리하므로,
+        /// 텍스트 입력란은 윈도우를 그리는 중 <see cref="Patch.Patch_GUI_DoTextField"/>에서 키를 처리하므로,
         /// 그 시점까지 기다리면 게임의 화면 단축키와 같은 키를 함께 처리할 수 있다.<br/>
         /// 추적 중인 입력란에 포커스가 있으면 <see cref="TextShortcut.Arm"/> 또는
         /// <see cref="TextNavigation.Arm"/>이 가능한 한 이른 <see cref="Root.OnGUI"/> Prefix에서
         /// 이벤트를 소비하고 입력란에 적용할 명령을 예약한다.
-        /// 소비한 키는 <see cref="Patch.ConsumedKeyBindingPatch"/>도 확인하여
+        /// 소비한 키는 <see cref="Patch.Patch_KeyBindingDef_JustPressed"/>도 확인하여
         /// <see cref="KeyBindingDef.JustPressed"/> 기반 게임 단축키를 같은 프레임에 차단한다.
         /// </summary>
         public static void Begin()
