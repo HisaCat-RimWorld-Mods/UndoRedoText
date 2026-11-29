@@ -55,3 +55,8 @@ This mod does not modify save files, so you can add or remove it at any time.
 ## License
 
 - MIT
+
+## AI Usage Disclosure
+
+This mod was independently planned, designed, and its core functionality implemented by the author.
+AI was used to assist with analyzing the game's internal logic and certain repetitive tasks. All code and work results were personally reviewed and verified by the author.
