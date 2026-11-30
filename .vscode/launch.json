@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Attach to RimWorld",
+            "type": "unity-debugger-pure",
+            "request": "attach",
+            "endPoint": "127.0.0.1:10000",
+            "logFile": "${workspaceFolder}/unity-debugger.log"
+        }
+    ]
+}
