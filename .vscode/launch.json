@@ -5,8 +5,7 @@
             "name": "Attach to RimWorld",
             "type": "unity-debugger-pure",
             "request": "attach",
-            "endPoint": "127.0.0.1:10000",
-            "logFile": "${workspaceFolder}/unity-debugger.log"
+            "endPoint": "127.0.0.1:20000"
         }
     ]
 }
